@@ -20,6 +20,13 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- On a phone's Home Screen the page opens like an app (HOME_SCREEN_STANDARD.md, the project lead, 11/2026): its own
+     short name under the icon, no browser bar, MSU maroon while it starts on Android. The manifest comes from the export. -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Catfish Trade">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#5d1725" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6e1d2e" media="(prefers-color-scheme: dark)">
 <!-- Visit counts: GoatCounter, no cookies and no personal data (Josh, 11/2026). It skips localhost. -->
 <!-- Pinned to GoatCounter's versioned script with its integrity hash (security review, 11/25/2026): the browser
      refuses the file if it ever changes, so no outside code can run here. The Watchdog checks the hash daily. -->
@@ -120,6 +127,39 @@ footer .legal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; 
 .asof a { color: inherit; }
 .stale-row { padding-block: 14px 0; }
 .warn { margin: 0; border-left: 4px solid var(--warn-ink); background: var(--warn-bg); color: var(--ink); padding: 10px 14px; border-radius: 6px; font-size: 14.5px; }
+/* "Use this tool like an app" tip (HOME_SCREEN_STANDARD.md, the project lead, 11/2026): a small card at the top of the
+   page on phones and tablets, never a pop-up. Its rules are in the script at the end. */
+.a2hs { position: relative; margin: 0 0 22px; padding: 4px 4px 4px 14px; border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 14px; line-height: 1.45; }
+.a2hs[hidden], .a2hs [hidden] { display: none; }
+.a2hs p { margin: 0; }
+/* one line on most phones (the project lead, 11/28/2026: a slimmer card, so the page's first numbers stay on screen) */
+.a2hs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 36px; }
+.a2hs-row p { font-weight: 600; }
+.a2hs-how { all: unset; cursor: pointer; color: var(--link); text-decoration: underline; font-weight: 600; padding: 3px 0; }
+.a2hs-add { all: unset; cursor: pointer; background: var(--accent); color: var(--accent-ink); font-weight: 600; padding: 6px 14px; border-radius: 999px; }
+.a2hs-how:focus-visible, .a2hs-add:focus-visible, .a2hs-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.a2hs ol { margin: 4px 10px 8px 0; padding-left: 22px; }
+.a2hs li + li { margin-top: 4px; }
+.a2hs-old { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.a2hs-x { all: unset; cursor: pointer; margin-left: auto; width: 34px; height: 36px; display: grid; place-items: center;
+  border-radius: 50%; color: var(--muted); font-size: 22px; line-height: 1; }
+.a2hs-x:hover { color: var(--ink); background: var(--accent-soft); }
+.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; }
+/* a button's icon drawn as a small outlined pill, so the steps show what to look for on screen */
+.key { display: inline-flex; align-items: center; justify-content: center; min-width: 1.9em; height: 1.55em; padding: 0 .3em;
+  box-sizing: border-box; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .14); vertical-align: -0.4em; margin: 0 .1em; }
+.key .ic { vertical-align: 0; }
+@media print { .a2hs { display: none; } }
+/* "New data is out" (HOME_SCREEN_STANDARD.md, 11/2026): shown when the visitor comes back to a page left open and newer
+   data has been published since it loaded. Never reloads by itself: a reload would wipe anything typed on the page. */
+.fresh { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 22px; padding: 8px 14px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--ink); border-left: 4px solid var(--accent); font-size: 14px; font-weight: 600; }
+.fresh[hidden] { display: none; }
+.fresh button { all: unset; cursor: pointer; background: var(--accent); color: var(--accent-ink); padding: 4px 14px; border-radius: 999px; }
+.fresh button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media print { .fresh { display: none; } }
 
 /* tabs */
 .tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--rule); }
@@ -329,6 +369,18 @@ footer p { margin: 0; font-size: 14px; color: var(--ink-2); max-width: 80ch; }
 
 <main class="wrap" id="main" tabindex="-1">
   <noscript><p class="warn">This page needs JavaScript to show the trade data.</p></noscript>
+  <!-- Home Screen (HOME_SCREEN_STANDARD.md, the project lead, 11/2026): the "New data is out" note, and the tip, shown by
+       the script at the end on phones and tablets only, never once the page is opened from the Home Screen -->
+  <p class="fresh" id="fresh" role="status" hidden><span>New data is out.</span><button type="button" id="fresh-go">Refresh</button></p>
+  <aside class="a2hs" id="a2hs" aria-labelledby="a2hs-lead" hidden>
+    <div class="a2hs-row">
+      <p id="a2hs-lead">Add to your Home Screen.</p>
+      <button type="button" class="a2hs-add" id="a2hs-add" hidden>Add to Home Screen</button>
+      <button type="button" class="a2hs-how" id="a2hs-how" aria-expanded="false" aria-controls="a2hs-steps">Show me how</button>
+      <button type="button" class="a2hs-x" id="a2hs-close" aria-label="Close this tip">&times;</button>
+    </div>
+    <ol id="a2hs-steps" hidden></ol>
+  </aside>
   <!-- Latest month -->
   <section class="panel" id="tab-month" role="tabpanel" aria-labelledby="t-month">
     <div><h2 id="month-h">Latest month</h2><p class="sub" id="month-sub"></p></div>
@@ -415,6 +467,15 @@ footer p { margin: 0; font-size: 14px; color: var(--ink-2); max-width: 80ch; }
         <a href="https://www.census.gov/foreign-trade/schedule.html">schedule it publishes about a year ahead</a>. This page
         updates the morning of each release<span id="next-release"></span>. Each update also refreshes the current and
         previous year, so recent months pick up Census's revisions.</p>
+      <h3>Put this tool on your phone</h3>
+      <p>On a phone or tablet you can put this page on your Home Screen. It then opens from its own icon like an app, with no
+        address bar. Nothing is installed from an app store.</p>
+      <ul>
+        <li><b>iPhone or iPad (Safari):</b> tap <span class="key" role="img" aria-label="the three-line button"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7H20M4 12H16M4 17H11"/></svg></span> in the address bar, then Share <span class="key" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M8 7l4-4 4 4M7 10H5v11h14V10h-2"/></svg></span>. On older iPhones, Share is at the bottom of the screen. Then tap
+          Add to Home Screen (if you don't see it, tap View More first, or scroll down), then Add.</li>
+        <li><b>Android (Chrome):</b> tap <span class="key" role="img" aria-label="the three-dot button"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></span> at the top right of Chrome, then Add to Home screen or
+          Install app.</li>
+      </ul>
     </div>
   </section>
 </main>
@@ -1514,6 +1575,87 @@ Promise.all(["data/catfish.json", "data/world.json"].map((u) => fetch(u, { cache
   }));
 })();
 
+// "New data is out" (HOME_SCREEN_STANDARD.md, the project lead, 11/2026). A page left open (a Home Screen app above all:
+// iPhone often shows it from memory instead of reloading) can sit on old numbers for days. When the visitor comes back
+// after 10 minutes or more away, the page fetches data/stamp.json, a fingerprint of the data the export writes; if it
+// differs from the one at load, a note offers Refresh. It never reloads by itself, so nothing typed is lost.
+(() => {
+  const note = document.getElementById("fresh"); if (!note) return;
+  const AWAY = 10 * 60 * 1000;
+  const stamp = () => fetch("data/stamp.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => j && j.data).catch(() => null);
+  let base = null, hiddenAt = null;
+  stamp().then(v => { base = v; });
+  document.getElementById("fresh-go").addEventListener("click", () => location.reload());
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
+    if (hiddenAt === null || Date.now() - hiddenAt < AWAY || !base) return;
+    hiddenAt = null;
+    stamp().then(now => { if (now && now !== base) note.hidden = false; });
+  });
+})();
+
+// "Put this tool on your Home Screen" (HOME_SCREEN_STANDARD.md, the project lead, 11/2026). On a phone or tablet the tip shows from
+// the first visit until it has shown on three visits or the visitor closes it; never on a computer, never once the page is
+// opened from the Home Screen. A visit is one browser session (reloads don't count). Remembered under this tool's own key,
+// since the tools share one web address and one tool's choice must not hide another's tip. Inside Facebook, the Google
+// app and similar apps, whose browsers can't add to the Home Screen, it says to open the page in Safari or Chrome first. On Android, when
+// Chrome offers to install the page, the tip gets a button that opens Chrome's own prompt.
+(() => {
+  const box = document.getElementById("a2hs"); if (!box) return;
+  const KEY = "catfishtrade.homescreen", MAX = 3;
+  const ua = navigator.userAgent || "";
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const android = /Android/.test(ua);
+  const standalone = navigator.standalone === true || ["standalone", "fullscreen", "minimal-ui"].some(m => matchMedia(`(display-mode: ${m})`).matches);
+  if (!(ios || android) || standalone) return;
+  const inApp = /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|Snapchat|TikTok|musical_ly|Line\/|GSA\/|; wv\)/.test(ua) || (ios && !/Safari\//.test(ua));
+  let st = { visits: 0, closed: false };
+  try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* private window: nothing remembered */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* private window */ } };
+  let fresh = true;
+  try { fresh = !sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, "1"); } catch (e) { /* counts each load */ }
+  if (st.closed) return;
+  if (fresh) { st.visits += 1; save(); }
+  if (st.visits > MAX) return;
+  const lead = document.getElementById("a2hs-lead"), how = document.getElementById("a2hs-how"),
+        steps = document.getElementById("a2hs-steps"), add = document.getElementById("a2hs-add");
+  // the buttons drawn as they look on screen (the project lead: show the button, don't describe it): current Safari's
+  // three-line button in the address bar, Share, and Chrome's three dots. A drawn button that stands in for words has a
+  // spoken name (role=img); Share's icon only repeats the word beside it, so screen readers skip it.
+  const SHARE = '<span class="key" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M8 7l4-4 4 4M7 10H5v11h14V10h-2"/></svg></span>', DOTS = '<span class="key" role="img" aria-label="the three-dot button"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></span>', LINES = '<span class="key" role="img" aria-label="the three-line button"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7H20M4 12H16M4 17H11"/></svg></span>';
+  if (inApp) {
+    lead.textContent = `To put this tool on your Home Screen, open this page in ${ios ? "Safari" : "Chrome"} first.`;
+    how.hidden = true;
+  } else if (ios) {
+    const safari = !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+    steps.innerHTML = (safari
+      ? `<li>Tap ${LINES} in Safari's address bar.
+           <span class="a2hs-old">Older iPhones: tap Share ${SHARE} at the bottom of the screen instead, then go to step 3.</span></li>
+         <li>Tap Share ${SHARE}.</li>`
+      : `<li>Tap the Share button ${SHARE} in the address bar or the menu.</li>`) +
+      "<li>Tap Add to Home Screen. If you don't see it, tap View More first, or scroll down.</li><li>Tap Add.</li>";
+  } else {
+    steps.innerHTML = `<li>Tap ${DOTS} at the top right of Chrome.</li><li>Tap Add to Home screen or Install app.</li><li>Tap Add or Install.</li>`;
+  }
+  const done = () => { st.closed = true; save(); box.hidden = true; };
+  how.addEventListener("click", () => {
+    const open = steps.hidden; steps.hidden = !open;
+    how.setAttribute("aria-expanded", String(open)); how.textContent = open ? "Hide the steps" : "Show me how";
+  });
+  document.getElementById("a2hs-close").addEventListener("click", () => {
+    done(); const m = document.getElementById("main"); if (m) m.focus({ preventScroll: true });
+  });
+  let offer = null;   // Chrome's install prompt, when it offers one
+  window.addEventListener("beforeinstallprompt", e => { if (inApp) return; e.preventDefault(); offer = e; add.hidden = false; });
+  add.addEventListener("click", async () => {
+    if (!offer) return;
+    const o = offer; offer = null; add.hidden = true;
+    try { o.prompt(); const c = await o.userChoice; if (c && c.outcome === "accepted") done(); } catch (e) { /* the steps still show how */ }
+  });
+  window.addEventListener("appinstalled", done);
+  box.hidden = false;
+})();
+
 // Visit counts (GoatCounter): which tabs people open and how often they share, as plain events with no
 // identity attached. Named "<tool>: <tab label>"; nothing is sent when the counter didn't load.
 (() => {
@@ -1525,6 +1667,18 @@ Promise.all(["data/catfish.json", "data/world.json"].map((u) => fetch(u, { cache
     if (e.target.closest("#share-view")) count(`${tool}: share`);
     if (e.target.closest(".cs-btn")) count(`${tool}: share chart`);
   });
+  // opened from the Home Screen (HOME_SCREEN_STANDARD.md, 11/2026): one event per launch, once the counter has loaded
+  // (it loads after the page; give up after 10 seconds), so the project lead can see whether people use the icons
+  const fromHome = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  let firstOpen = true;
+  try { firstOpen = !sessionStorage.getItem(`${tool}.homeopen`); sessionStorage.setItem(`${tool}.homeopen`, "1"); } catch (e) { /* counts each load */ }
+  if (fromHome && firstOpen) {
+    let tries = 0;
+    const wait = setInterval(() => {
+      if (window.goatcounter && window.goatcounter.count) { clearInterval(wait); count(`${tool}: Home Screen open`); }
+      else if (++tries > 40) clearInterval(wait);
+    }, 250);
+  }
 })();
 </script>
 </body>

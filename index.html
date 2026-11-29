@@ -1245,37 +1245,38 @@ const keyNames = (host) => [...host.querySelectorAll(":scope > ul.keys > li")].m
 // "2026 vs. 2025 and the 3-year average", from the chart's own legend
 const vsTxt = (host) => { const k = keyNames(host); return `${k[0]}${k[1] ? ` vs. ${k[1]}` : ""}${k[2] ? " and the 3-year average" : ""}`; };
 const BY_TXT = { total: () => "by year", country: (dir) => `by year and ${dir === "imp" ? "supplying" : "destination"} country`, species: () => "by year and species", region: () => "by year and destination region" };
+// Short titles and subtitles (Josh, 11/28/2026): the title names what and where; the subtitle one short line, a chosen
+// product or species first, then how often, the unit and the period; method and caveats go in the notes
+const selLead = (dir, st, rest) => { const s = selTxt(dir, st); return s ? `${cap(s)}, ${rest.charAt(0).toLowerCase()}${rest.slice(1)}` : rest; };
+const BY_SHORT = { total: "", country: " by country", species: " by species", region: " by region" };
 // one title rule per chart, keyed by the chart's id: a new chart needs one (tests/check_share_text.py)
 const monthSpec = (dir) => { const ly = yr(N - 1), h = $(`#month-${dir}-chart`);
-  return { title: `U.S. catfish ${WORD[dir].noun} by month: ${vsTxt(h)}`,
-    sub: `${dir === "imp" ? "All products and species, from every country. Monthly, in million pounds" : "All products, to every country. Monthly, in thousand pounds"} (product weight).`,
+  return { title: `U.S. catfish ${WORD[dir].noun} by month`, sub: `${dir === "imp" ? "Million lb" : "Thousand lb"}, ${vsTxt(h)}`,
     source: shotSource(ly - 3) }; };
-const otSpec = (dir) => { const st = S[dir], m = st.measure, sel = selTxt(dir, st), h = $(`#${dir}-ot`);
-  return { title: `${shotNoun(dir, m)} ${BY_TXT[st.by](dir)}, ${shotYears()}${sel ? `: ${sel}` : ""}`,
-    sub: `${shotWhat(dir, st)}, ${dir === "imp" ? "from" : "to"} every country. Annual, in ${shotUnit(m)}.${h._how ? " " + h._how : ""}`,
-    notes: [m === "price" ? "Years under 1,000 lb are left out." : null,
+const otSpec = (dir) => { const st = S[dir], m = st.measure, h = $(`#${dir}-ot`);
+  return { title: `${shotNoun(dir, m)}${BY_SHORT[st.by]}`, sub: selLead(dir, st, `Yearly, ${shotUnit(m)}, ${shotYears()}`),
+    notes: [h._how ? h._how.trim() : null, m === "price" ? "Years under 1,000 lb are left out." : null,
       st.by === "species" && m !== "price" ? "In 2018 to 2020, many of Vietnam's frozen fillet shipments were entered as other catfish instead of Pangasius." : null,
       dir === "imp" && m === "price" && st.by === "species" && (st.species === "all" || +st.species === 0) && chinaNote() ? cap(chinaNote()) + "." : null,
       shotExp(dir, st), shotPart()], source: shotSource(2005, m !== "lb") }; };
-const priceSpec = () => { const st = S.imp, sel = selTxt("imp", st), cn = (st.species === "all" || +st.species === 0) && chinaNote();
-  return { title: `Average U.S. catfish import price ${st.species === "all" ? "by species" : "by year"}, ${shotYears()}${sel ? `: ${sel}` : ""}`,
-    sub: `Declared customs value per pound, ${S.money === "real" ? `in ${mName(IDX.get(D.cpi.base))} dollars` : "as reported"}. ${shotWhat("imp", st)}, from every country. Annual.`,
+const priceSpec = () => { const st = S.imp, cn = (st.species === "all" || +st.species === 0) && chinaNote();
+  return { title: `Average U.S. catfish import price${st.species === "all" ? " by species" : ""}`,
+    sub: selLead("imp", st, `Customs value per pound, ${S.money === "real" ? `in ${mName(IDX.get(D.cpi.base))} dollars` : "as reported"}, ${shotYears()}`),
     notes: ["Years under 1,000 lb are left out.", cn ? cap(cn) + "." : null, shotPart()], source: shotSource(2005, true) }; };
-const mapSpec = (dir) => { const st = S[dir], P = period(st), zone = st.zoom, usd = st.measure === "usd", sel = selTxt(dir, st), h = $(`#${dir}-map`);
+const mapSpec = (dir) => { const st = S[dir], P = period(st), zone = st.zoom, usd = st.measure === "usd", h = $(`#${dir}-map`);
   const tot = tally(dir, st, P.cur).tot, b = usd ? "usd" : "lb", amt = usd ? usdTxt : lbTxt, items = h._items || [];
   const share = (o) => { const p = tot && tot[b] ? (100 * o[b]) / tot[b] : 0; return p > 0 && p < 1 ? "<1%" : `${Math.round(p)}%`; };
-  return { title: `${usd ? `U.S. catfish ${dir === "imp" ? "import" : "export"} value` : `U.S. catfish ${WORD[dir].noun}`} by ${dir === "imp" ? "supplying" : "destination"} country${zone === "World" ? "" : ` in ${zIn(zone)}`}, ${P.label}${sel ? `: ${sel}` : ""}`,
-    sub: `Circle size shows ${usd ? shotUnit("usd") : "pounds (product weight)"}. ${shotWhat(dir, st)}.`,
+  return { title: `${usd ? `U.S. catfish ${dir === "imp" ? "import" : "export"} value` : `U.S. catfish ${WORD[dir].noun}`} by country${zone === "World" ? "" : ` in ${zIn(zone)}`}`,
+    sub: selLead(dir, st, `${cap(P.label)}; circle size shows ${usd ? shotUnit("usd") : "pounds (product weight)"}`),
     notes: [items.length ? `Largest: ${items.slice(0, 5).map(([c, o]) => `${D.countries[c].name} ${amt(o[b])} (${share(o)})`).join(", ")}. Shares are of all U.S. ${WORD[dir].noun}.` : null],
     source: shotSource(Math.min(...[...P.cur].map(yr)), usd), maxH: SHOT.MAPH, map: true }; };
 const whoTxt = (dir) => { const st = S[dir]; return st.country != null ? D.countries[st.country].name : st.zoom === "World" ? null : zIn(st.zoom); };
-const yearsSpec = (dir) => { const st = S[dir], m = st.measure, sel = selTxt(dir, st), who = whoTxt(dir);
-  return { title: `${shotNoun(dir, m)} ${WORD[dir].toFrom} ${who} by year, ${shotYears()}${sel ? `: ${sel}` : ""}`,
-    sub: `${shotWhat(dir, st)}. Annual, in ${shotUnit(m)}.`,
+const yearsSpec = (dir) => { const st = S[dir], m = st.measure, who = whoTxt(dir);
+  return { title: `${shotNoun(dir, m)} ${WORD[dir].toFrom} ${who}`, sub: selLead(dir, st, `Yearly, ${shotUnit(m)}, ${shotYears()}`),
     notes: [m === "price" ? "Years under 1,000 lb are left out." : null, shotExp(dir, st), shotPart()], source: shotSource(2005, m !== "lb") }; };
-const mchartSpec = (dir) => { const st = S[dir], m = st.measure, sel = selTxt(dir, st), who = whoTxt(dir), fy = period(st).focusYear;
-  return { title: `${shotNoun(dir, m)}${who ? ` ${WORD[dir].toFrom} ${who}` : ""} by month: ${vsTxt($(`#${dir}-mchart`))}${sel ? `: ${sel}` : ""}`,
-    sub: `${shotWhat(dir, st)}${who ? "" : `, ${dir === "imp" ? "from" : "to"} every country`}. Monthly, in ${shotUnit(m)}.`,
+const mchartSpec = (dir) => { const st = S[dir], m = st.measure, who = whoTxt(dir), fy = period(st).focusYear;
+  return { title: `${shotNoun(dir, m)}${who ? ` ${WORD[dir].toFrom} ${who}` : ""} by month`,
+    sub: selLead(dir, st, `Monthly, ${shotUnit(m)}, ${vsTxt($(`#${dir}-mchart`))}`),
     source: shotSource(fy - 3, m !== "lb") }; };
 const SHARE_SPECS = {
   "month-imp-chart": () => monthSpec("imp"),
@@ -1334,6 +1335,24 @@ async function chartPicture(host, spec) {
   const { W, PAD, SCALE } = SHOT, IW = W - 2 * PAD, T = lightTokens();
   await Promise.all(["700 22px Bitter", '400 14px "Public Sans"', '600 14px "Public Sans"'].map((f) => document.fonts.load(f))).catch(() => {});
   const parts = [], fam = { title: "Bitter, Georgia, serif", body: '"Public Sans", Arial, sans-serif' };
+  // a picture's title in title case (Josh, 11/28/2026; cattle prices' rule, copied), AP style: every word capitalized but articles, conjunctions and
+  // prepositions of three letters or fewer and "vs.", unless first, last or after a colon; each part of a hyphenated word
+  // ("Break-Even"); numbers, units ("500-600 lb", "550-lb", "$/cwt") and words already capitalized ("USDA") as they are
+  const TC_SMALL = new Set(["a", "an", "the", "and", "but", "or", "nor", "for", "so", "yet", "as", "at", "by", "in", "of", "off", "on", "per", "to", "up", "via", "vs.", "vs"]);
+  const TC_UNIT = new Set(["lb", "cwt", "head"]);
+  const titleCase = t => {
+    const w = String(t).split(" ");
+    return w.map((word, i) => {
+      const bare = word.replace(/^[("'#$/]+/, "").replace(/[)"',:;.?!]+$/, "").toLowerCase();
+      const edge = i === 0 || i === w.length - 1 || /:$/.test(w[i - 1] || "");
+      if (!edge && TC_SMALL.has(bare)) return word.toLowerCase();
+      return word.split("-").map(part => {
+        const k = part.replace(/^[("'#$/]+/, "").replace(/[)"',:;.?!]+$/, "").toLowerCase();
+        if (/\d/.test(part) || TC_UNIT.has(k)) return part;
+        return part.replace(/[a-z]/i, c => c.toUpperCase());
+      }).join("-");
+    }).join(" ");
+  };
   const lines = (key, text, y, color, weight) => {
     const [font, size, lh] = SHOT_FONT[key];
     for (const ln of wrapText(text, font, IW)) {
@@ -1343,7 +1362,7 @@ async function chartPicture(host, spec) {
     return y;
   };
   let y = PAD;
-  y = lines("title", spec.title, y, T["--ink"], 700) + 2;
+  y = lines("title", titleCase(spec.title), y, T["--ink"], 700) + 2;
   y = lines("sub", spec.sub, y, T["--ink-2"], 400) + 8;
   // the legend, from the one under the chart on the page: lines, the dashed average and the colored squares, in the light colors
   const items = [...host.querySelectorAll(":scope > ul.keys > li")].map((li) => ({ sw: li.querySelector(".sw"), text: li.textContent.trim() }));
@@ -1448,7 +1467,7 @@ async function openShare(host, btn, panel, close) {
   const dl = act("Download", () => { const a = el("a", { href: url, download: name }); document.body.append(a); a.click(); a.remove(); });
   const coarse = matchMedia("(pointer: coarse)").matches;
   const acts = (coarse ? [share, dl, copy] : [copy, dl, share]).filter(Boolean);
-  panel.replaceChildren(el("img", { class: "cs-img", src: url, alt: `${spec.title}. ${spec.sub}` }),
+  panel.replaceChildren(el("img", { class: "cs-img", src: url, alt: `${spec.title}. ${spec.sub}${/[.!?]$/.test(spec.sub) ? "" : "."}` }),
     el("div", { class: "cs-acts" }, [...acts, act("Close", () => { close(); btn.focus(); })]),
     el("p", { class: "note cs-hint", text: coarse ? "Or press and hold the picture to save or copy it." : "Or right-click the picture to copy or save it." }), msg);
   panel.hidden = false; btn.setAttribute("aria-expanded", "true");

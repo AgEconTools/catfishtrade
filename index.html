@@ -85,6 +85,10 @@ main:focus, #disclaimer:focus { outline: none; }
 .mast { background: var(--accent); color: var(--accent-ink); }
 .mast .wrap { padding-block: 22px 20px; }
 h1 { font: 700 clamp(28px, 5vw, 40px)/1.08 var(--display); margin: 0; text-wrap: balance; }
+/* the tool's mark beside the title, in the outlined tile of its link preview card (Josh, 11/28/2026: the icons in the
+   maroon header); the h1 itself is unchanged */
+.mast-title { display: flex; align-items: center; gap: 12px; }
+.mast-ic { flex: none; width: calc(clamp(28px, 5vw, 40px) * 1.08); height: auto; display: block; }   /* the title's line height, so the header doesn't grow */
 footer .legal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }   /* the logo never widens the text column */
 /* MSU brand minimum for the horizontal logo: 300 px wide (about 56 px tall), never smaller, with the
    artwork's own margin plus 14 px below as clear space (more than the height of "UNIVERSITY") */
@@ -350,7 +354,7 @@ footer p { margin: 0; font-size: 14px; color: var(--ink-2); max-width: 80ch; }
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast">
   <div class="wrap">
-    <h1>U.S. Catfish Trade</h1>
+    <div class="mast-title"><svg class="mast-ic" aria-hidden="true" focusable="false" viewBox="0 0 32 32"><rect x="0.6" y="0.6" width="30.8" height="30.8" rx="7" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.5)" stroke-width="0.9"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M7 8.5 H24 M20 4.5 L24 8.5 L20 12.5"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M25 15.5 H8 M12 11.5 L8 15.5 L12 19.5"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M6.5 24.5 q2.4 -2.6 4.8 0 t4.8 0 t4.8 0 t4.8 0"/></svg><h1>U.S. Catfish Trade</h1></div>
     <p class="asof" id="asof">Loading the latest trade data…</p>
     <p class="asof edu">For educational use only. <a href="#disclaimer">Read the disclaimer</a>.</p>
       <p class="asof tools-line"><button type="button" class="share-btn" id="share-view">Share this view</button><span class="sr-only" role="status" id="share-msg"></span></p>

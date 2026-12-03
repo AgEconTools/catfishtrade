@@ -1276,9 +1276,13 @@ const priceSpec = () => { const st = S.imp, cn = (st.species === "all" || +st.sp
 const mapSpec = (dir) => { const st = S[dir], P = period(st), zone = st.zoom, usd = st.measure === "usd", h = $(`#${dir}-map`);
   const tot = tally(dir, st, P.cur).tot, b = usd ? "usd" : "lb", amt = usd ? usdTxt : lbTxt, items = h._items || [];
   const share = (o) => { const p = tot && tot[b] ? (100 * o[b]) / tot[b] : 0; return p > 0 && p < 1 ? "<1%" : `${Math.round(p)}%`; };
+  // a map with no circles says why, as the page's legend does (a region or selection with no trade, or whole fish before 2012)
+  const cf = D.meta.censusFrom || "2012-01", preNA = naWhole(dir, st) && [...P.cur].every((i) => D.months[i] < cf);
+  const none = items.length ? null : preNA ? "Whole or dressed fish exports weren't counted before 2012, so the map has no circles."
+    : `No U.S. ${WORD[dir].noun}${zone === "World" ? "" : ` ${WORD[dir].toFrom} ${zIn(zone)}`}${selTxt(dir, st) ? " in this selection" : ""} in ${st.period === "12m" ? "the " : ""}${P.label}.`;
   return { title: `${usd ? `U.S. catfish ${dir === "imp" ? "import" : "export"} value` : `U.S. catfish ${WORD[dir].noun}`} by country${zone === "World" ? "" : ` in ${zIn(zone)}`}`,
     sub: selLead(dir, st, `${cap(P.label)}; circle size shows ${usd ? shotUnit("usd") : "pounds (product weight)"}`),
-    notes: [items.length ? `Largest: ${items.slice(0, 5).map(([c, o]) => `${D.countries[c].name} ${amt(o[b])} (${share(o)})`).join(", ")}. Shares are of all U.S. ${WORD[dir].noun}.` : null],
+    notes: [items.length ? `Largest: ${items.slice(0, 5).map(([c, o]) => `${D.countries[c].name} ${amt(o[b])} (${share(o)})`).join(", ")}. Shares are of all U.S. ${WORD[dir].noun}.` : none],
     source: shotSource(Math.min(...[...P.cur].map(yr)), usd), maxH: SHOT.MAPH, map: true }; };
 const whoTxt = (dir) => { const st = S[dir]; return st.country != null ? D.countries[st.country].name : st.zoom === "World" ? null : zIn(st.zoom); };
 const yearsSpec = (dir) => { const st = S[dir], m = st.measure, who = whoTxt(dir);
